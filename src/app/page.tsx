@@ -402,7 +402,7 @@ export default async function Home() {
                   }}
                 >
                   Authentic Neapolitan pizza,{" "}
-                  <span style={{ fontStyle: "italic", color: "#FFF0DA" }}>made for Fridays.</span>
+                  <span style={{ fontStyle: "italic", color: "#FFF0DA" }}>made for you.</span>
                 </h1>
 
                 <p
