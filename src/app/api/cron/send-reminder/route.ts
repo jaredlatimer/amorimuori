@@ -178,6 +178,24 @@ export async function GET(request: Request) {
     allergens: p.allergens ?? [],
   }));
 
+  // ── Referral reminders: each person's code, and any unused free pizza ─────
+  const [{ data: codeRows }, { data: rewardRows }] = await Promise.all([
+    supabase.from("referral_codes").select("code, email"),
+    supabase
+      .from("referral_rewards")
+      .select("referrer_email, expires_at")
+      .is("redeemed_order_id", null)
+      .gt("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: true }),
+  ]);
+  const codeByEmail = new Map<string, string>();
+  for (const c of (codeRows ?? []) as { code: string; email: string }[]) codeByEmail.set(c.email.toLowerCase(), c.code);
+  const rewardByEmail = new Map<string, string>(); // earliest expiry first
+  for (const r of (rewardRows ?? []) as { referrer_email: string; expires_at: string }[]) {
+    const k = r.referrer_email.toLowerCase();
+    if (!rewardByEmail.has(k)) rewardByEmail.set(k, r.expires_at);
+  }
+
   for (let i = 0; i < emailList.length; i += BATCH) {
     const chunk = emailList.slice(i, i + BATCH);
     const payloads = chunk.map((email) =>
@@ -187,6 +205,8 @@ export async function GET(request: Request) {
         serviceDate: night.service_date,
         pizzas: pizzaPayload,
         orderUrl: ORDER_URL,
+        referralCode: codeByEmail.get(email.toLowerCase()),
+        rewardExpiresAt: rewardByEmail.get(email.toLowerCase()),
       })
     );
     const { data, error } = await resend.batch.send(payloads);
