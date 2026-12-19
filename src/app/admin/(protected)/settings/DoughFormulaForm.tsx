@@ -72,7 +72,7 @@ export function DoughFormulaForm({ initial, migrated }: { initial: DoughFormula;
       </h2>
       <p style={{ fontSize: 13, color: "#F8EAD577", margin: "0 0 16px" }}>
         Used for the dough math on each night&apos;s Shopping tab. Water, salt and yeast are a percentage of the flour.
-        This has its own Save and doesn&apos;t touch your Fridays.
+        This has its own Save and doesn&apos;t touch your nights.
       </p>
       {!migrated && (
         <p style={{ fontSize: 13, color: "#E8C24A", margin: "0 0 16px" }}>

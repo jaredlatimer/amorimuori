@@ -69,7 +69,7 @@ export function ReferralsClient(props: Props) {
   const all = sumNights(allNights);
   const Wall = allNights.length;
 
-  // Scenario extra revenue per Friday; "tuned" sets Likely to the real pace and moves the others with it.
+  // Scenario extra revenue per night; "tuned" sets Likely to the real pace and moves the others with it.
   const pace = Wall > 0 ? all.extra / 100 / Wall : 0;
   const canTune = pace > 0;
   const ratio = tuned && canTune ? pace / props.scenarioPerFriday.likely : 1;
@@ -81,7 +81,7 @@ export function ReferralsClient(props: Props) {
   const likelyGuests = Math.round((runScenario(SCENARIOS.likely).guests / CALC_FRIDAYS) * W);
   const freeCount = T.guests + T.rewardsUsed;
   const freeValue = T.guestDiscount + T.rewardDiscount;
-  const periodName = selectedNightId ? nightLabel(nights[0].date) : plural(W, "Friday", "Fridays");
+  const periodName = selectedNightId ? nightLabel(nights[0].date) : plural(W, "night", "nights");
 
   function pickPeriod(value: string) {
     router.push(value ? `/admin/referrals?night=${value}` : "/admin/referrals");
@@ -93,7 +93,7 @@ export function ReferralsClient(props: Props) {
 
       <div className="rf-top">
         <h1 className="font-display">Referrals</h1>
-        <span className="rf-meta">Friday Night Take · since Oct 16 · {plural(Wall, "Friday", "Fridays")}</span>
+        <span className="rf-meta">Friday Night Take · since Oct 16 · {plural(Wall, "night", "nights")}</span>
         <span className="rf-spacer" />
         <label className="rf-pick">
           <span className="rf-sr">Show</span>
@@ -111,7 +111,7 @@ export function ReferralsClient(props: Props) {
       {Wall === 0 ? (
         <section className="rf-card">
           <p className="rf-empty">
-            The first Friday since the referral program launched hasn&apos;t happened yet. After it does, this page shows the
+            The first night since the referral program launched hasn&apos;t happened yet. After it does, this page shows the
             guests who ordered, the free pizzas given, and how the money compares with the calculator&apos;s guesses.
           </p>
         </section>
@@ -157,7 +157,7 @@ export function ReferralsClient(props: Props) {
 
           <div className="rf-split">
             <section className="rf-card">
-              <h2>Extra revenue, added up Friday by Friday</h2>
+              <h2>Extra revenue, added up night by night</h2>
               <Chart nights={allNights} perFriday={perFriday} />
               <div className="rf-legend">
                 <span><i className="solid" />Actual</span>
@@ -167,11 +167,11 @@ export function ReferralsClient(props: Props) {
               </div>
             </section>
             <section className="rf-card">
-              <h2>Each Friday</h2>
+              <h2>Each night</h2>
               <div className="rf-tw">
-                <table className="rf-table">
+                <div className="rf-scroll"><table className="rf-table">
                   <thead>
-                    <tr><th>Friday</th><th className="r">Guests</th><th className="r">Rewards used</th><th className="r">Free pizzas</th><th className="r">Extra $</th></tr>
+                    <tr><th>Night</th><th className="r">Guests</th><th className="r">Rewards used</th><th className="r">Free pizzas</th><th className="r">Extra $</th></tr>
                   </thead>
                   <tbody>
                     {[...allNights].reverse().map((n) => (
@@ -191,7 +191,7 @@ export function ReferralsClient(props: Props) {
                       <td className="r">{dollars(all.extra)}</td>
                     </tr>
                   </tbody>
-                </table>
+                </table></div>
               </div>
             </section>
           </div>
@@ -231,9 +231,9 @@ export function ReferralsClient(props: Props) {
 
           <p className="rf-foot">
             Extra revenue counts guest orders after their free pizza, reward orders from customers who hadn&apos;t ordered in the{" "}
-            {LOOKBACK_FRIDAYS} Fridays before, and later full-price orders from guests, minus every free pizza. The scenarios come
+            {LOOKBACK_FRIDAYS} nights before, and later full-price orders from guests, minus every free pizza. The scenarios come
             from the revenue calculator: Likely means 14 of {CALC_CUSTOMERS} customers share, 3 guests each, 20% order, spread
-            evenly across {CALC_FRIDAYS} Fridays.
+            evenly across {CALC_FRIDAYS} nights.
           </p>
         </>
       )}
@@ -279,7 +279,7 @@ function Explain(p: {
       step(`${plural(T.guests, "guest", "guests")} ordered ${plural(T.guestPizzas, "pizza", "pizzas")}, worth this much on the menu.`, `+${dollars(T.guestSubtotal)}`),
       step("Each guest got their cheaper pizza free.", `−${dollars(T.guestDiscount)}`),
       step(
-        `${plural(T.rewardsUsed, "customer", "customers")} used a reward. ${T.rewardExtra} of them hadn't ordered in the ${LOOKBACK_FRIDAYS} Fridays before, so those orders are new money.`,
+        `${plural(T.rewardsUsed, "customer", "customers")} used a reward. ${T.rewardExtra} of them hadn't ordered in the ${LOOKBACK_FRIDAYS} nights before, so those orders are new money.`,
         `${plural(T.rewardExtraPizzas, "pizza", "pizzas")} = +${dollars(T.rewardExtraSubtotal)}`
       ),
       step("Every used reward is one free pizza, even for customers who would have ordered anyway.", `−${dollars(T.rewardDiscount)}`),
@@ -295,7 +295,7 @@ function Explain(p: {
     steps = [
       step(`${plural(T.guests, "guest", "guests")} used a customer's code on their first order.`),
       step("A guest's first paid order makes them a customer, with a code of their own to share."),
-      step(`Likely guessed 8 guests over 4 Fridays, which is 2 a Friday.`, `2 × ${plural(p.W, "Friday", "Fridays")} = ${p.likelyGuests}`),
+      step(`Likely guessed 8 guests over 4 nights, which is 2 a night.`, `2 × ${plural(p.W, "night", "nights")} = ${p.likelyGuests}`),
     ];
     so = `${plural(T.guests, "new customer", "new customers")} in ${p.periodName}.`;
   } else if (p.which === "free") {
@@ -315,7 +315,7 @@ function Explain(p: {
       step("Rewards last 60 days. Any not used by then expire.", `−${p.expired} expired`),
       step("What's left is still waiting.", `${p.earned} − ${p.used} − ${p.expired} = ${p.owed}`),
     ];
-    so = `${plural(p.owed, "free pizza", "free pizzas")} you still owe. This counts every Friday since launch.`;
+    so = `${plural(p.owed, "free pizza", "free pizzas")} you still owe. This counts every night since launch.`;
   }
 
   return (
@@ -349,7 +349,7 @@ function Track({ actual, expected, W, tuned, lead }: { actual: number; expected:
     <section className="rf-track">
       <div className="rf-track-hd">
         <b>{lead} tracking {phrase}</b>
-        <span className="rf-meta">Extra revenue over {plural(W, "Friday", "Fridays")}: you {money(actual)}</span>
+        <span className="rf-meta">Extra revenue over {plural(W, "night", "nights")}: you {money(actual)}</span>
       </div>
       <div className="rf-scale" aria-hidden="true">
         <div className="rf-ln" />
@@ -378,7 +378,7 @@ function Chart({ nights, perFriday }: { nights: NightResult[]; perFriday: (k: Sc
   const last = cum.length - 1;
 
   return (
-    <svg viewBox={`0 0 ${Wd} ${H}`} className="rf-chart" role="img" aria-label="Extra revenue added up by Friday, actual against the scenarios">
+    <svg viewBox={`0 0 ${Wd} ${H}`} className="rf-chart" role="img" aria-label="Extra revenue added up by night, actual against the scenarios">
       {ticks.map((t) => (
         <g key={t}>
           <line x1={L} x2={Wd - R} y1={y(t)} y2={y(t)} stroke="#F8EAD51a" />
@@ -447,8 +447,8 @@ function Rates(p: {
   const pct = (v: number) => `${Math.round(v)}%`;
   const rows: { label: string; how: string; values: Record<ScenarioKey, number>; actual: number | null; fmt: (v: number) => string }[] = [
     {
-      label: "Guest orders per customer, each Friday",
-      how: `${all.guests} guests ÷ ${p.Wall} Fridays ÷ ${p.customers} customers`,
+      label: "Guest orders per customer, each night",
+      how: `${all.guests} guests ÷ ${p.Wall} nights ÷ ${p.customers} customers`,
       values: { cautious: scGuests("cautious"), likely: scGuests("likely"), strong: scGuests("strong") },
       actual: p.customers > 0 && p.Wall > 0 ? all.guests / p.Wall / p.customers : null,
       fmt: (v) => v.toFixed(2),
@@ -569,6 +569,7 @@ const CSS = `
 .rf-legend i { display: inline-block; width: 14px; height: 0; border-top: 2px dashed; margin-right: 6px; vertical-align: 3px; }
 .rf-legend i.solid { border-top: 3px solid #F8EAD5; }
 .rf-tw { overflow-x: auto; }
+.rf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
 .rf-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .rf-table th { text-align: left; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #F8EAD566; font-weight: 700; padding: 6px 8px; white-space: nowrap; }
 .rf-table td { padding: 9px 8px; border-top: 1px solid #F8EAD514; vertical-align: top; }
