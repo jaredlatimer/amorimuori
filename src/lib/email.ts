@@ -224,10 +224,10 @@ function referralShareBlock(referralCode: string): string {
               <table width="100%" cellpadding="0" cellspacing="0" style="background:#3A3E43;border-radius:16px;">
                 <tr>
                   <td style="padding:22px 24px;text-align:center;">
-                    <p style="margin:0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#E8C24A;font-weight:700;font-family:Arial,sans-serif;">Share a free pizza</p>
+                    <p style="margin:0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#E8C24A;font-weight:700;font-family:Arial,sans-serif;">Give a friend a free pizza</p>
                     <p style="margin:10px 0 0;font-size:30px;font-weight:900;color:#F8EAD5;letter-spacing:2px;font-family:Arial,sans-serif;">${referralCode}</p>
                     <p style="margin:10px 0 0;font-size:14px;color:#F8EAD5cc;line-height:1.55;font-family:Arial,sans-serif;">
-                      Share your code. When a guest orders two pizzas for the first time, the cheaper one is free.
+                      Share your code. On a friend's first order of two pizzas, the cheaper one is free.
                       When they pick up, you get the same deal on your next order.
                     </p>
                   </td>
