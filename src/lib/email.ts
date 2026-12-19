@@ -1047,8 +1047,11 @@ export async function sendOrdersOpenEmail(data: OrdersOpenEmailData): Promise<vo
   });
 }
 
-export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: string; to: string; subject: string; html: string } {
+export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: string; to: string; subject: string; html: string; headers: Record<string, string> } {
   const { to, introCopy, serviceDate, pizzas, orderUrl, referralCode, rewardExpiresAt } = data;
+
+  const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://amorimuori.com";
+  const unsubUrl = `${SITE}/unsubscribe?email=${encodeURIComponent(to)}&sig=${generateUnsubscribeSig(to)}`;
 
   const nightFormatted = new Date(serviceDate + "T12:00:00").toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric",
@@ -1100,6 +1103,7 @@ export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: 
         <tr>
           <td style="padding:20px 0;text-align:center;">
             <p style="margin:0;font-size:12px;color:#F8EAD544;font-family:Arial,sans-serif;">You're receiving this because you've ordered from or signed up with Amori Muori.</p>
+            <p style="margin:8px 0 0;font-size:12px;font-family:Arial,sans-serif;"><a href="${unsubUrl}" style="color:#F8EAD577;">Unsubscribe</a></p>
           </td>
         </tr>
       </table>
@@ -1113,5 +1117,6 @@ export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: 
     to,
     subject: `Ordering is open for ${nightFormatted} — Amori Muori`,
     html,
+    headers: { "List-Unsubscribe": `<${unsubUrl}>` },
   };
 }
