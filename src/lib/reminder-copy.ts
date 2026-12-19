@@ -13,9 +13,12 @@ Rules:
 - If a pizza sold out early last week, mention it once as a practical heads-up, not a hype tactic.
 - If there is a new pizza, mention it briefly.
 - If nothing notable is happening (no specials, no sellouts, no new items), write a quiet 1-2 sentence opener: ordering is open, slots fill through the week.
+- Service nights can fall on any day of the week. Refer to the night only by the weekday given in the data (e.g. "this Tuesday"); never assume Friday.
 - Always end with this exact sentence: "Order now, reserve your pickup time and we'll have your pizza ready. Order at [ORDER_LINK]"`;
 
 export type ReminderCopyInput = {
+  /** YYYY-MM-DD of the night ordering is opening for */
+  serviceDate?: string;
   pizzas: {
     name: string;
     description: string;
@@ -46,13 +49,21 @@ function buildUserMessage(input: ReminderCopyInput): string {
       lastWeekLines += "- No sellouts — all pizzas available through close.\n";
     }
     if (allSoldOut) lastWeekLines += "- Full nightly pool sold out.\n";
-    lastWeekLines += `Total orders last Friday: ${totalOrders}`;
+    lastWeekLines += `Total orders last service night: ${totalOrders}`;
   }
 
-  return `This week's menu:\n${pizzaLines}\n\nLast Friday:\n${lastWeekLines}`;
+  const night = input.serviceDate ? `This service night: ${weekdayOf(input.serviceDate)}, ${input.serviceDate}\n\n` : "";
+  return `${night}This week's menu:\n${pizzaLines}\n\nLast service night:\n${lastWeekLines}`;
 }
 
-const FALLBACK = "Ordering is open for this Friday. The full menu is below — slots fill through the week, so earlier is better. Order at [ORDER_LINK].";
+function weekdayOf(ymd: string): string {
+  return new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+}
+
+function fallback(serviceDate?: string): string {
+  const when = serviceDate ? `this ${weekdayOf(serviceDate)}` : "our next pizza night";
+  return `Ordering is open for ${when}. The full menu is below. Pickup times fill up, so earlier is better. Order at [ORDER_LINK].`;
+}
 
 export async function generateReminderCopy(input: ReminderCopyInput): Promise<string> {
   try {
@@ -69,8 +80,8 @@ export async function generateReminderCopy(input: ReminderCopyInput): Promise<st
     ]);
 
     const text = result.content[0].type === "text" ? result.content[0].text.trim() : "";
-    return text || FALLBACK;
+    return text || fallback(input.serviceDate);
   } catch {
-    return FALLBACK;
+    return fallback(input.serviceDate);
   }
 }

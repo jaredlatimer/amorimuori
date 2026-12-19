@@ -26,7 +26,7 @@ interface Props {
 type Audience = "current_orders" | PastAudience;
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://amorimuori.com";
-const WIN_BACK_SUBJECT = "We're back on Fridays";
+const WIN_BACK_SUBJECT = "The oven is back on";
 const WIN_BACK_OFFER = "Welcome back: $5 off when you order 3 or more pizzas.";
 
 const inputStyle: React.CSSProperties = {
@@ -407,7 +407,7 @@ export function BlastClient({ audiences, currentNight, upcomingNights }: Props) 
             <label style={labelStyle}>Subject line</label>
             <input
               style={inputStyle}
-              placeholder={audience === "current_orders" ? "See you tonight!" : "Friday Night Take is back — order now"}
+              placeholder={audience === "current_orders" ? "See you tonight!" : "Ordering is open — order now"}
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
             />
@@ -472,7 +472,7 @@ export function BlastClient({ audiences, currentNight, upcomingNights }: Props) 
               style={{ ...inputStyle, resize: "vertical", minHeight: 140, lineHeight: 1.6 }}
               placeholder={audience === "current_orders"
                 ? "Pizza's coming off the oven right on time — see you tonight!"
-                : "We're firing up the oven again this Friday. Come grab a pizza — spots are limited."}
+                : "We're firing up the oven again this week. Come grab a pizza — spots are limited."}
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />

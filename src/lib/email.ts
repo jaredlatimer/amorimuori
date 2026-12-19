@@ -538,16 +538,16 @@ export async function sendAdminOrderNotification(data: AdminOrderNotificationDat
 
 // ── Reminder blast ─────────────────────────────────────────────────────────────
 
-export async function sendReminderBlast(emails: string[], fridayDate?: string): Promise<number> {
+export async function sendReminderBlast(emails: string[], serviceDate?: string): Promise<number> {
   if (emails.length === 0) return 0;
 
   const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://amorimuori.com";
 
-  const dateStr = fridayDate
-    ? new Date(fridayDate + "T12:00:00").toLocaleDateString("en-US", {
+  const dateStr = serviceDate
+    ? new Date(serviceDate + "T12:00:00").toLocaleDateString("en-US", {
         weekday: "long", month: "long", day: "numeric",
       })
-    : "this Friday";
+    : "our next pizza night";
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -572,7 +572,7 @@ export async function sendReminderBlast(emails: string[], fridayDate?: string): 
                 Ordering is open.
               </h1>
               <p style="margin:12px 0 0;font-size:17px;color:#F8EAD5cc;font-family:Arial,sans-serif;">
-                Friday Night Take is taking orders for<br />
+                We're taking orders for<br />
                 <strong style="color:#F8EAD5;">${dateStr}</strong>
               </p>
             </td>
@@ -625,7 +625,7 @@ export async function sendReminderBlast(emails: string[], fridayDate?: string): 
       chunk.map((email) => ({
         from: FROM,
         to: email,
-        subject: `Ordering is open — Friday Night Take, ${dateStr}`,
+        subject: `Ordering is open — Amori Muori, ${dateStr}`,
         html,
       }))
     );
@@ -946,7 +946,7 @@ export async function sendBlast({ emails, subject, body, eventDate, referralCode
   return sent;
 }
 
-// ── Orders-open Wednesday reminder ────────────────────────────────────────────
+// ── Orders-open reminder (two days before the night) ────────────────────────────────────────────
 
 export interface OrdersOpenEmailData {
   to: string;
@@ -959,7 +959,7 @@ export interface OrdersOpenEmailData {
 export async function sendOrdersOpenEmail(data: OrdersOpenEmailData): Promise<void> {
   const { to, introCopy, serviceDate, pizzas, orderUrl } = data;
 
-  const fridayFormatted = new Date(serviceDate + "T12:00:00").toLocaleDateString("en-US", {
+  const nightFormatted = new Date(serviceDate + "T12:00:00").toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric",
   });
 
@@ -989,14 +989,14 @@ export async function sendOrdersOpenEmail(data: OrdersOpenEmailData): Promise<vo
           <td style="padding-bottom:24px;text-align:center;">
             <p style="margin:0;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#F8EAD5aa;font-family:Arial,sans-serif;">Amori Muori</p>
             <h1 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#F8EAD5;font-family:Georgia,serif;line-height:1.1;">Ordering is open.</h1>
-            <p style="margin:6px 0 0;font-size:15px;color:#F8EAD5aa;font-family:Arial,sans-serif;">${fridayFormatted}</p>
+            <p style="margin:6px 0 0;font-size:15px;color:#F8EAD5aa;font-family:Arial,sans-serif;">${nightFormatted}</p>
           </td>
         </tr>
         <tr>
           <td style="background:#F8EAD5;border-radius:16px;padding:28px;">
             <p style="margin:0 0 20px;font-size:16px;color:#484D52;line-height:1.7;font-family:Arial,sans-serif;">${introCopyWithLink}</p>
             <hr style="border:none;border-top:1.5px solid #484D5215;margin:0 0 20px;" />
-            <p style="margin:0 0 12px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#484D5266;font-weight:700;font-family:Arial,sans-serif;">This Friday's menu</p>
+            <p style="margin:0 0 12px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#484D5266;font-weight:700;font-family:Arial,sans-serif;">This ${nightFormatted.split(",")[0]}'s menu</p>
             <table width="100%" cellpadding="0" cellspacing="0">${pizzaRows}</table>
             <div style="text-align:center;margin-top:28px;">
               <a href="${orderUrl}" style="display:inline-block;background:#2F7D4F;color:#F8EAD5;text-decoration:none;font-family:Arial,sans-serif;font-size:16px;font-weight:700;padding:16px 40px;border-radius:100px;">Order now →</a>
@@ -1018,7 +1018,7 @@ export async function sendOrdersOpenEmail(data: OrdersOpenEmailData): Promise<vo
   await resend.emails.send({
     from: FROM,
     to,
-    subject: `Ordering is open for ${fridayFormatted} — Amori Muori`,
+    subject: `Ordering is open for ${nightFormatted} — Amori Muori`,
     html,
   });
 }
@@ -1026,7 +1026,7 @@ export async function sendOrdersOpenEmail(data: OrdersOpenEmailData): Promise<vo
 export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: string; to: string; subject: string; html: string } {
   const { to, introCopy, serviceDate, pizzas, orderUrl } = data;
 
-  const fridayFormatted = new Date(serviceDate + "T12:00:00").toLocaleDateString("en-US", {
+  const nightFormatted = new Date(serviceDate + "T12:00:00").toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric",
   });
 
@@ -1056,14 +1056,14 @@ export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: 
           <td style="padding-bottom:24px;text-align:center;">
             <p style="margin:0;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#F8EAD5aa;font-family:Arial,sans-serif;">Amori Muori</p>
             <h1 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#F8EAD5;font-family:Georgia,serif;line-height:1.1;">Ordering is open.</h1>
-            <p style="margin:6px 0 0;font-size:15px;color:#F8EAD5aa;font-family:Arial,sans-serif;">${fridayFormatted}</p>
+            <p style="margin:6px 0 0;font-size:15px;color:#F8EAD5aa;font-family:Arial,sans-serif;">${nightFormatted}</p>
           </td>
         </tr>
         <tr>
           <td style="background:#F8EAD5;border-radius:16px;padding:28px;">
             <p style="margin:0 0 20px;font-size:16px;color:#484D52;line-height:1.7;font-family:Arial,sans-serif;">${introCopyWithLink}</p>
             <hr style="border:none;border-top:1.5px solid #484D5215;margin:0 0 20px;" />
-            <p style="margin:0 0 12px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#484D5266;font-weight:700;font-family:Arial,sans-serif;">This Friday's menu</p>
+            <p style="margin:0 0 12px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#484D5266;font-weight:700;font-family:Arial,sans-serif;">This ${nightFormatted.split(",")[0]}'s menu</p>
             <table width="100%" cellpadding="0" cellspacing="0">${pizzaRows}</table>
             <div style="text-align:center;margin-top:28px;">
               <a href="${orderUrl}" style="display:inline-block;background:#2F7D4F;color:#F8EAD5;text-decoration:none;font-family:Arial,sans-serif;font-size:16px;font-weight:700;padding:16px 40px;border-radius:100px;">Order now →</a>
@@ -1085,7 +1085,7 @@ export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: 
   return {
     from: FROM,
     to,
-    subject: `Ordering is open for ${fridayFormatted} — Amori Muori`,
+    subject: `Ordering is open for ${nightFormatted} — Amori Muori`,
     html,
   };
 }
