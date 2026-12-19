@@ -23,10 +23,10 @@ export function referralShareMessages(code: string, customerName: string) {
   return {
     text:
       `${first || "A friend"} sent you a pizza: use code ${code} at Amori Muori and the cheaper of two pizzas ` +
-      `is free on your first order. Neapolitan, Fridays in Ashburn Farm. ${textLink}`,
+      `is free on your first order. Neapolitan pizza nights in Ashburn Farm. ${textLink}`,
     emailSubject: first ? `A free pizza from ${first}` : "A free pizza for you",
     emailBody:
-      `${first || "A friend"} thinks you'd love Amori Muori, Neapolitan pizza on Fridays in Ashburn Farm. ` +
+      `${first || "A friend"} thinks you'd love Amori Muori, Neapolitan pizza nights in Ashburn Farm. ` +
       `Use code ${code} on your first order and the cheaper of two pizzas is free.\n\n${emailLink}`,
     link: referralShareLink(code, "link"),
   };

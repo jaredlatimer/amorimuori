@@ -127,6 +127,7 @@ export async function GET(request: Request) {
   // ── Generate copy ─────────────────────────────────────────────────────────
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const copy = await generateReminderCopy({
+    serviceDate: night.service_date,
     pizzas: pizzas.map((p) => ({
       name: p.name,
       description: p.description,

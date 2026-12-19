@@ -36,10 +36,10 @@ export async function POST() {
     .limit(1)
     .maybeSingle();
 
-  const fridayDate = (night as { service_date: string } | null)?.service_date;
+  const serviceDate = (night as { service_date: string } | null)?.service_date;
 
   try {
-    const sent = await sendReminderBlast(emails, fridayDate);
+    const sent = await sendReminderBlast(emails, serviceDate);
     return NextResponse.json({ sent });
   } catch (err) {
     console.error("Reminder blast error:", err);

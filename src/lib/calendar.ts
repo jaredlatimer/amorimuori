@@ -120,7 +120,7 @@ export function buildNightIcs(night: CalendarNight, now = new Date()): string {
     `DTSTAMP:${icsUtc(now)}`,
     `DTSTART;TZID=${ET}:${icsLocal(night.service_date, night.service_start)}`,
     `DTEND;TZID=${ET}:${icsLocal(night.service_date, night.last_pickup)}`,
-    `SUMMARY:${icsEscape("Amori Muori: Friday Night Take pickup")}`,
+    `SUMMARY:${icsEscape("Amori Muori pizza pickup")}`,
     `DESCRIPTION:${icsEscape(description)}`,
     `LOCATION:${icsEscape("Ashburn Farm, VA")}`,
     `URL:${SITE_URL}/order`,
