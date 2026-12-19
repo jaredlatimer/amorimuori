@@ -1160,7 +1160,7 @@ export function buildReminderWelcomeEmailPayload(data: ReminderWelcomeEmailData)
           <td style="background:#F8EAD5;border-radius:16px;padding:32px 28px;">
             <p style="margin:0;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#484D5266;font-family:Arial,sans-serif;">Amori Muori</p>
             <p style="margin:14px 0 0;font-size:28px;font-weight:900;color:#484D52;font-family:Georgia,serif;">You're on the list.</p>
-            <p style="${p}">Hi, it's Jared. Thank you so much for signing up. Amori Muori is my small Neapolitan pizza pop-up in Ashburn Farm, and every person who wants to hear when the oven is on means the world to me.</p>
+            <p style="${p}">Hi, it's Jared. Thank you so much for signing up. Amori Muori is a small, family-run Neapolitan pizza pop-up in Ashburn Farm.</p>
             <p style="${p}">I'll send you one email when ordering opens for each pizza night. No spam, I promise.</p>
             <p style="${p}">${nextLine}</p>
             <hr style="border:none;border-top:1px solid #484D5215;margin:20px 0;" />
