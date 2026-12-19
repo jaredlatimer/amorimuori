@@ -97,7 +97,7 @@ const hhmm = (t: string) => t.slice(0, 5);
 const STEPS = [
   {
     k: "01",
-    t: "Order Wednesday",
+    t: "Order ahead",
     d: "Ordering opens two days before each service night. We email you when it does.",
   },
   {
@@ -147,12 +147,12 @@ function NextNightCard({ availability, today }: { availability: AvailabilityData
   if (!night || !status) {
     return (
       <section aria-label="Next service" className="home-card rise" style={{ animationDelay: ".15s" }}>
-        <p style={{ ...eyebrow, color: BASIL }}>Next Friday Night Take</p>
+        <p style={{ ...eyebrow, color: BASIL }}>Next pizza night</p>
         <h2 className="font-display" style={{ fontSize: 30, fontWeight: 900, lineHeight: 1.15, margin: 0 }}>
           No dates on the calendar yet
         </h2>
         <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.55, color: INK_SOFT }}>
-          We&apos;re setting up the next few Fridays. Leave your email and we&apos;ll let you know when
+          We&apos;re setting up the next few nights. Leave your email and we&apos;ll let you know when
           ordering opens.
         </p>
         <div className="home-actions">
@@ -257,7 +257,7 @@ function ComingUpRow({ night, availability, now, today }: { night: CalendarNight
         </b>
       </div>
       <div style={{ minWidth: 0 }}>
-        <div className="font-display" style={{ fontWeight: 700, fontSize: 18 }}>Friday Night Take</div>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 18 }}>{p.weekday === "Friday" ? "Friday Night Take" : "Pizza night"}</div>
         <div style={{ fontSize: 14, color: "#F8EAD599", marginTop: 2 }}>
           {night.service_date === today ? "Tonight. " : `${p.weekday}. `}
           Pickup {formatPickupWindow(night.service_start, night.last_pickup)}
@@ -283,7 +283,7 @@ export default async function Home() {
   const soldOut = isOpen && isSoldOut(availability);
   const openDayName = availability.nextOpenAt
     ? new Date(availability.nextOpenAt).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/New_York" })
-    : "Wednesday";
+    : "soon";
 
   const menuHeading =
     menu.length > 0 ? `${NUMBER_WORDS[menu.length] ?? menu.length} pizza${menu.length === 1 ? "" : "s"}, fired to order` : "The menu";
@@ -294,7 +294,7 @@ export default async function Home() {
     "@type": "FoodEstablishment",
     name: "Amori Muori",
     url: "https://amorimuori.com",
-    description: "Authentic Neapolitan pizza, made to order every Friday in Ashburn Farm, VA. 900° wood-fired oven, 60-second bake.",
+    description: "Authentic Neapolitan pizza, made to order on pop-up pizza nights in Ashburn Farm, VA. 900° wood-fired oven, 60-second bake.",
     servesCuisine: "Neapolitan Pizza",
     priceRange: "$$",
     address: {
@@ -311,7 +311,7 @@ export default async function Home() {
     },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: "Friday",
+      dayOfWeek: availability.serviceNight ? dateParts(availability.serviceNight.service_date).weekday : "Friday",
       opens: hours ? hhmm(hours.service_start) : "17:30",
       closes: hours ? hhmm(hours.last_pickup) : "21:00",
     },
@@ -483,10 +483,10 @@ export default async function Home() {
             </section>
 
             {/* How it works */}
-            <section aria-label="How Friday works" className="home-sec">
+            <section aria-label="How it works" className="home-sec">
               <div className="home-sec-head">
                 <div>
-                  <p style={{ ...eyebrow, color: GOLD }}>How Friday works</p>
+                  <p style={{ ...eyebrow, color: GOLD }}>How it works</p>
                   <h2 className="font-display" style={h2}>
                     Three steps, no lines
                   </h2>
@@ -524,7 +524,7 @@ export default async function Home() {
                 </div>
                 {upcoming.length === 0 ? (
                   <p style={{ fontSize: 15, color: "#F8EAD599", margin: 0 }}>
-                    Nothing scheduled yet. <a href="#remind" style={{ color: CREAM }}>Get a reminder</a> when the next Friday is set.
+                    Nothing scheduled yet. <a href="#remind" style={{ color: CREAM }}>Get a reminder</a> when the next night is set.
                   </p>
                 ) : (
                   <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
@@ -567,10 +567,10 @@ export default async function Home() {
             <section id="remind" aria-label="Get reminders" className="home-band">
               <div>
                 <h2 className="font-display" style={{ ...h2, margin: 0 }}>
-                  Never miss a Friday
+                  Never miss a pizza night
                 </h2>
                 <p style={{ margin: "8px 0 0", color: "#F8EAD5cc", fontSize: 15.5, lineHeight: 1.55 }}>
-                  One email the Wednesday before each service night. Nothing else.
+                  One email when ordering opens for each service night. Nothing else.
                 </p>
               </div>
               <div style={{ minWidth: 0 }}>

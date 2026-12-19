@@ -144,9 +144,9 @@ export function OrderingClosed({ night }: OrderingClosedProps) {
         }}
       >
         {night ? (
-          <>We don&apos;t bake every Friday, so each night gets its own ordering window. See all upcoming dates on </>
+          <>We don&apos;t bake every week, so each night gets its own ordering window. See all upcoming dates on </>
         ) : (
-          <>We&apos;re picking the next few Fridays now. Ordering opens two days before each one, and new dates go up on </>
+          <>We&apos;re picking the next few nights now. Ordering opens two days before each one, and new dates go up on </>
         )}
         <a href="/calendar" style={{ color: "#F8EAD5", textDecoration: "underline", textUnderlineOffset: 3 }}>
           our calendar
@@ -264,7 +264,7 @@ export function OrderingClosed({ night }: OrderingClosedProps) {
           </div>
         ) : (
           <>
-            <p style={{ ...eyebrow, color: "#2F7D4F" }}>Never miss a Friday</p>
+            <p style={{ ...eyebrow, color: "#2F7D4F" }}>Never miss a pizza night</p>
             <h3 className="font-display" style={{ fontSize: 21, fontWeight: 900, lineHeight: 1.2, margin: "6px 0 0" }}>
               We&apos;ll tell you when ordering opens.
             </h3>
@@ -339,7 +339,7 @@ export function OrderingClosed({ night }: OrderingClosedProps) {
         <div style={{ minWidth: 0, flex: "1 1 260px" }}>
           <p style={{ ...eyebrow, color: "#E8C24A" }}>Private events</p>
           <h3 className="font-display" style={{ fontSize: 21, fontWeight: 900, lineHeight: 1.2, margin: "6px 0 0" }}>
-            {night ? "Can\u2019t wait for a Friday? Bring the oven to your party." : "Hosting something? We\u2019ll bring the pizza to you."}
+            {night ? "Can\u2019t wait for the next night? Bring the oven to your party." : "Hosting something? We\u2019ll bring the pizza to you."}
           </h3>
           <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "#F8EAD5bb", margin: "6px 0 0" }}>
             We set up our tables, canopy and oven, fire pizza for your guests, and clean up after.
