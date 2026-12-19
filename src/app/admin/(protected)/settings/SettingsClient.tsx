@@ -120,7 +120,7 @@ export function SettingsClient({ settings: initialSettings, serviceNights: initi
       {/* ── Timing ── */}
       {card(<>
         {sectionHead("Timing")}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))", gap: 16, alignItems: "end" }}>
           {[
             { label: "Service start", key: "service_start", type: "time" },
             { label: "Last pickup", key: "last_pickup", type: "time" },
