@@ -76,6 +76,7 @@ export function CustomersClient({ rows }: { rows: CustomerRow[] }) {
       <div className="cu-card">
         <div className="cu-head">
           <span>Customer</span>
+          <em className="cu-sortby">Sort by</em>
           {header("orders", "Orders", "n")}
           {header("spent", "Spent", "n")}
           {header("last", "Last order")}
@@ -90,6 +91,9 @@ export function CustomersClient({ rows }: { rows: CustomerRow[] }) {
                 {r.came_as_guest && <span className="cu-tag">Came as a guest</span>}
               </b>
               <small>{[r.email, r.phone].filter(Boolean).join(" · ")}</small>
+              <small className="cu-stats">
+                {r.orders} {r.orders === 1 ? "order" : "orders"} · ${(r.spent_cents / 100).toFixed(0)} spent · last {shortDate(r.last_at)}
+              </small>
             </div>
             <span className="n">{r.orders}</span>
             <span className="n">${(r.spent_cents / 100).toFixed(0)}</span>
@@ -121,12 +125,14 @@ const CSS = `
 .cu-date { color: #F8EAD5bb; font-variant-numeric: tabular-nums; }
 .cu-code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 700; color: #E8C24A; }
 .cu-muted { color: #F8EAD544; }
+.cu-sortby, .cu-stats { display: none; }
 .cu-empty { color: #F8EAD577; font-size: 14px; padding: 12px 0; margin: 0; }
 @media (max-width: 700px) {
-  .cu-head { display: flex; gap: 16px; }
+  .cu-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .cu-head > span { display: none; }
-  .cu-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
-  .cu-row > .n:nth-of-type(2), .cu-row > .cu-date { display: none; }
-  .cu-row > span:last-child { grid-column: 1; }
+  .cu-sortby { display: inline; font-style: normal; color: #F8EAD544; }
+  .cu-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .cu-row > .n, .cu-row > .cu-date { display: none; }
+  .cu-stats { display: block; color: #F8EAD5cc !important; }
 }
 `;
