@@ -1120,3 +1120,87 @@ export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: 
     headers: { "List-Unsubscribe": `<${unsubUrl}>` },
   };
 }
+
+export interface ReminderWelcomeEmailData {
+  to: string;
+  // The next scheduled night, if one is on the calendar
+  nextNight?: { serviceDate: string; orderOpenAt: string } | null;
+}
+
+export async function sendReminderWelcomeEmail(data: ReminderWelcomeEmailData): Promise<void> {
+  await resend.emails.send(buildReminderWelcomeEmailPayload(data));
+}
+
+export function buildReminderWelcomeEmailPayload(data: ReminderWelcomeEmailData) {
+  const { to, nextNight } = data;
+  const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://amorimuori.com";
+  const unsubUrl = `${SITE}/unsubscribe?email=${encodeURIComponent(to)}&sig=${generateUnsubscribeSig(to)}`;
+
+  let nextLine = "I'll email you as soon as the next pizza night is on the calendar.";
+  if (nextNight) {
+    const night = new Date(`${nextNight.serviceDate}T12:00:00Z`).toLocaleDateString("en-US", {
+      weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York",
+    });
+    const opensAt = new Date(nextNight.orderOpenAt);
+    const opensDay = opensAt.toLocaleDateString("en-US", {
+      weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York",
+    });
+    const opensTime = opensAt.toLocaleTimeString("en-US", {
+      hour: "numeric", minute: "2-digit", timeZone: "America/New_York",
+    }).replace(":00", "");
+    nextLine = opensAt.getTime() <= Date.now()
+      ? `Next up is <strong>${night}</strong>, and ordering is open right now.`
+      : `Next up is <strong>${night}</strong>. Ordering opens ${opensDay} at ${opensTime}, and I'll email you then.`;
+  }
+
+  const p = "margin:16px 0 0;font-size:16px;color:#484D52;line-height:1.7;font-family:Arial,sans-serif;";
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
+<body style="margin:0;padding:0;background:#484D52;font-family:Georgia,serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#484D52;padding:40px 16px;">
+    <tr><td align="center">
+      <table width="100%" style="max-width:480px;">
+        <tr>
+          <td style="background:#F8EAD5;border-radius:16px;padding:32px 28px;">
+            <p style="margin:0;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#484D5266;font-family:Arial,sans-serif;">Amori Muori</p>
+            <p style="margin:14px 0 0;font-size:28px;font-weight:900;color:#484D52;font-family:Georgia,serif;">You're on the list.</p>
+            <p style="${p}">Hi, it's Jared. Thank you so much for signing up. Amori Muori is our small, family-run authentic Neapolitan pizza pop-up in Ashburn Farm.</p>
+            <p style="${p}">I'll send you one email when ordering opens for each pizza night. No spam, I promise.</p>
+            <p style="${p}">${nextLine}</p>
+            <hr style="border:none;border-top:1px solid #484D5215;margin:20px 0;" />
+            <p style="margin:0;font-size:15px;color:#484D52;line-height:1.7;font-family:Arial,sans-serif;">
+              <strong>How it works:</strong> order ahead online, pick a pickup time, and come grab your pizzas hot from the oven.
+              I only make so many each night, so ordering early gets you the best pickup times.
+            </p>
+            <div style="margin:24px 0 0;text-align:center;">
+              <a href="${SITE}/calendar" style="display:inline-block;background:#2F7D4F;color:#F8EAD5;text-decoration:none;font-family:Arial,sans-serif;font-size:16px;font-weight:700;padding:14px 34px;border-radius:100px;">See upcoming nights →</a>
+            </div>
+            <p style="margin:24px 0 0;font-size:16px;color:#484D52;line-height:1.7;font-family:Arial,sans-serif;">Thank you for being part of this. I'm grateful for every order, and I can't wait to make you a pizza.</p>
+            <p style="margin:16px 0 0;font-size:16px;color:#484D52;font-family:Arial,sans-serif;">Grazie mille,</p>
+            <p style="margin:6px 0 0;font-size:24px;font-style:italic;color:#484D52;font-family:Georgia,serif;">Jared</p>
+            <p style="margin:2px 0 0;font-size:13px;color:#484D5299;font-family:Arial,sans-serif;">Amori Muori</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 0;text-align:center;">
+            <p style="margin:0;font-size:12px;color:#F8EAD566;font-family:Arial,sans-serif;line-height:1.6;">
+              You're getting this because you signed up for reminders at amorimuori.com.<br />
+              <a href="${unsubUrl}" style="color:#F8EAD599;">Unsubscribe</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  return {
+    from: FROM,
+    to,
+    subject: "You're on the list, Amori Muori",
+    html,
+    headers: { "List-Unsubscribe": `<${unsubUrl}>` },
+  };
+}
