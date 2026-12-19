@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const supabase = await createServiceClient();
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
-  // ── Find next enabled Friday ──────────────────────────────────────────────
+  // ── Find next enabled night ──────────────────────────────────────────────
   const { data: rawNight } = await supabase
     .from("service_nights")
     .select("id, service_date, reminder_sent_at, reminder_copy")
@@ -41,14 +41,16 @@ export async function GET(request: Request) {
     reminder_copy: string | null;
   };
 
-  // ── Only send if service is within the next 3 days (this week's Friday) ──
+  // ── Runs every morning. Only send once ordering is about to open: two days
+  //    before the night (Wednesday for a Friday, Sunday for a Tuesday), or
+  //    sooner if the night was added late. reminder_sent_at stops repeats. ──
   const todayDate = new Date(today);
   const serviceDate = new Date(night.service_date);
   const daysUntilService = Math.round(
     (serviceDate.getTime() - todayDate.getTime()) / (1000 * 60 * 60 * 24)
   );
-  if (daysUntilService > 3) {
-    return NextResponse.json({ skipped: true, reason: "Service night is more than 3 days away" });
+  if (daysUntilService > 2) {
+    return NextResponse.json({ skipped: true, reason: "Service night is more than 2 days away" });
   }
 
   // ── Idempotency guard (skip in test mode) ────────────────────────────────

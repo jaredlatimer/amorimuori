@@ -6,7 +6,7 @@ function shortDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
 }
 
-/** A plain-words status for a Friday, plus a tone for its pill. */
+/** A plain-words status for a service night, plus a tone for its pill. */
 export function nightStatus(
   n: { service_date: string; is_enabled: boolean; order_open_at: string; order_close_at: string },
   today: string,

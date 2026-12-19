@@ -34,12 +34,14 @@ export function NightsList({
   const supabase = createClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState("");
+  const pickedTaken = picked !== "" && rows.some((r) => r.service_date === picked);
 
   const all: Row[] = [...rows, ...unscheduled.map((d) => ({ id: null, service_date: d }))];
   const upcoming = all.filter((r) => r.service_date >= today).sort((a, b) => a.service_date.localeCompare(b.service_date));
   const past = all.filter((r) => r.service_date < today).sort((a, b) => b.service_date.localeCompare(a.service_date));
 
-  async function addFriday(date: string) {
+  async function addNight(date: string) {
     setBusy(date);
     setError(null);
     const { data, error: err } = await supabase
@@ -59,9 +61,10 @@ export function NightsList({
       .single();
     setBusy(null);
     if (err || !data) {
-      setError("Couldn't add that Friday. Try again.");
+      setError("Couldn't add that date. Try again.");
       return;
     }
+    setPicked("");
     router.refresh();
   }
 
@@ -70,7 +73,7 @@ export function NightsList({
     setError(null);
     const { error: err } = await supabase.from("service_nights").update({ is_enabled: on }).eq("id", row.id);
     setBusy(null);
-    if (err) setError("Couldn't change that Friday. Try again.");
+    if (err) setError("Couldn't change that night. Try again.");
     router.refresh();
   }
 
@@ -83,8 +86,8 @@ export function NightsList({
           <span className="nl-pill none">Not scheduled</span>
           <span className="nl-num" />
           <span className="nl-num" />
-          <button className="nl-btn" disabled={busy === r.service_date} onClick={() => addFriday(r.service_date)}>
-            Run this Friday
+          <button className="nl-btn" disabled={busy === r.service_date} onClick={() => addNight(r.service_date)}>
+            Run this night
           </button>
         </div>
       );
@@ -108,7 +111,7 @@ export function NightsList({
           </button>
         ) : (
           <button className="nl-btn" disabled={busy === r.service_date} onClick={() => setRunning(r, true)}>
-            Run this Friday
+            Run this night
           </button>
         )}
       </div>
@@ -120,9 +123,29 @@ export function NightsList({
       <style>{CSS}</style>
       <h1 className="font-display" style={{ fontSize: 28, fontWeight: 900, margin: "0 0 6px" }}>Nights</h1>
       <p style={{ fontSize: 14, color: "#F8EAD577", margin: "0 0 22px" }}>
-        Each Friday you run. Open one for its setup, shopping list, orders, stock and results.
+        Every night you run, on any day of the week. Open one for its setup, shopping list, orders, stock and results.
       </p>
       {error && <div className="nl-error">{error}</div>}
+      <form
+        className="nl-add"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (picked && !pickedTaken) addNight(picked);
+        }}
+      >
+        <label htmlFor="nl-date">Add a night on any date</label>
+        <input id="nl-date" type="date" min={today} value={picked} onChange={(e) => setPicked(e.target.value)} />
+        <button className="nl-btn" type="submit" disabled={!picked || pickedTaken || busy === picked}>
+          Run this night
+        </button>
+        {picked && (
+          <small>
+            {pickedTaken
+              ? "That date is already on the list below."
+              : `Ordering opens ${formatNightDate(makeOrderOpenAt(picked).slice(0, 10), "long")} at 10 AM. You can change that in the night's setup.`}
+          </small>
+        )}
+      </form>
       <section className="nl-card">
         <div className="nl-head">
           <span>Upcoming</span>
@@ -168,6 +191,11 @@ a.nl-date:hover { text-decoration: underline; }
 .nl-btn { justify-self: end; border: 0; border-radius: 12px; padding: 7px 14px; background: #2F7D4F; color: #F8EAD5; font: 700 13px var(--font-archivo), sans-serif; cursor: pointer; text-decoration: none; white-space: nowrap; }
 .nl-btn.ghost { background: transparent; border: 1px solid #F8EAD526; color: #F8EAD5bb; }
 .nl-btn:disabled { opacity: .45; cursor: not-allowed; }
+.nl-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; background: #484D52; border: 1px solid #F8EAD510; border-radius: 22px; padding: 14px 18px; margin-bottom: 20px; font-size: 14px; }
+.nl-add label { font-weight: 700; }
+.nl-add input { background: #3A3E43; color: #F8EAD5; border: 1px solid #F8EAD526; border-radius: 12px; padding: 6px 10px; font: 600 14px var(--font-archivo), sans-serif; color-scheme: dark; }
+.nl-add .nl-btn { justify-self: auto; }
+.nl-add small { flex-basis: 100%; color: #F8EAD599; }
 .nl-error { background: #60403F; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 700; }
 @media (max-width: 760px) {
   .nl-card { padding: 4px 14px 6px; }

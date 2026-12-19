@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { dateParts, formatOpensAt, formatPickupWindow } from "@/lib/calendar";
+import { dateParts, formatOpensAt, formatPickupWindow, nextNightLabel } from "@/lib/calendar";
 import type { ActiveServiceNight } from "@/lib/availability";
 
 interface CountdownParts {
@@ -146,7 +146,7 @@ export function OrderingClosed({ night }: OrderingClosedProps) {
         {night ? (
           <>We don&apos;t bake every Friday, so each night gets its own ordering window. See all upcoming dates on </>
         ) : (
-          <>We&apos;re picking the next few Fridays now. Ordering opens the Wednesday before each one, and new dates go up on </>
+          <>We&apos;re picking the next few Fridays now. Ordering opens two days before each one, and new dates go up on </>
         )}
         <a href="/calendar" style={{ color: "#F8EAD5", textDecoration: "underline", textUnderlineOffset: 3 }}>
           our calendar
@@ -157,7 +157,7 @@ export function OrderingClosed({ night }: OrderingClosedProps) {
       {/* Next night, same treatment as the calendar's featured night */}
       {night && parts && (
         <section
-          aria-label="Next Friday Night Take"
+          aria-label={nextNightLabel(night.service_date)}
           className="oc-next rise"
           style={{
             marginTop: 28,
@@ -180,7 +180,7 @@ export function OrderingClosed({ night }: OrderingClosedProps) {
           </div>
 
           <div style={{ minWidth: 0, display: "grid", gap: 9 }}>
-            <p style={{ ...eyebrow, color: "#2F7D4F" }}>Next Friday Night Take</p>
+            <p style={{ ...eyebrow, color: "#2F7D4F" }}>{nextNightLabel(night.service_date)}</p>
             <h3 className="font-display" style={{ fontSize: 26, fontWeight: 900, lineHeight: 1.15, margin: 0 }}>
               Pickup {formatPickupWindow(night.service_start, night.last_pickup)}
             </h3>

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { getAvailability, type AvailabilityData } from "@/lib/availability";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
-import { dateParts, formatPickupWindow, type CalendarNight } from "@/lib/calendar";
+import { dateParts, formatPickupWindow, nextNightLabel, type CalendarNight } from "@/lib/calendar";
 import { featuredNightStatus, getUpcomingNights, isSoldOut, nightPill } from "@/lib/night-status";
 import { todayET } from "@/lib/service-nights";
 import { EVENT_PACKAGES, money } from "@/lib/event-packages";
@@ -98,7 +98,7 @@ const STEPS = [
   {
     k: "01",
     t: "Order Wednesday",
-    d: "Ordering opens the Wednesday before each service night. We email you when it does.",
+    d: "Ordering opens two days before each service night. We email you when it does.",
   },
   {
     k: "02",
@@ -174,7 +174,7 @@ function NextNightCard({ availability, today }: { availability: AvailabilityData
 
   return (
     <section aria-label="Next service" className="home-card rise" style={{ animationDelay: ".15s" }}>
-      <p style={{ ...eyebrow, color: BASIL }}>{night.service_date === today ? "Tonight" : "Next Friday Night Take"}</p>
+      <p style={{ ...eyebrow, color: BASIL }}>{night.service_date === today ? "Tonight" : nextNightLabel(night.service_date)}</p>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <b className="font-display" style={{ fontSize: 44, fontWeight: 900, lineHeight: 1 }}>
           {shortDate(night.service_date)}

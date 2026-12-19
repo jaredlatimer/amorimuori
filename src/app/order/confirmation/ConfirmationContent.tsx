@@ -306,7 +306,7 @@ export function ConfirmationContent({ order: initialOrder, items, referralCode }
           ? new Date(order.pickup_at).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) ===
             new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" })
             ? "See you tonight!"
-            : "See you Friday!"
+            : `See you ${new Date(order.pickup_at).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/New_York" })}!`
           : "Hang tight…"}
       </h1>
 
