@@ -138,6 +138,7 @@ export function NightsList({
         <button className="nl-btn" type="submit" disabled={!picked || pickedTaken || busy === picked}>
           Run this night
         </button>
+        {!picked && <small>Tap the box to pick a day.</small>}
         {picked && (
           <small>
             {pickedTaken
@@ -195,6 +196,7 @@ a.nl-date:hover { text-decoration: underline; }
 .nl-add label { font-weight: 700; }
 .nl-add input { background: #3A3E43; color: #F8EAD5; border: 1px solid #F8EAD526; border-radius: 12px; padding: 6px 10px; font: 600 14px var(--font-archivo), sans-serif; color-scheme: dark; }
 .nl-add .nl-btn { justify-self: auto; }
+.admin-main .nl-add input[type="date"] { width: 170px; min-width: 170px; min-height: 38px; }
 .nl-add small { flex-basis: 100%; color: #F8EAD599; }
 .nl-error { background: #60403F; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 700; }
 @media (max-width: 760px) {
