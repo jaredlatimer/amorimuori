@@ -59,7 +59,7 @@ export default async function CalendarPage() {
           className="font-display rise"
           style={{ fontSize: "clamp(36px, 6vw, 56px)", fontWeight: 900, lineHeight: 1.05, margin: "10px 0 0" }}
         >
-          Fridays, all winter.
+          Pizza nights, all winter.
         </h1>
         <p
           className="rise"
@@ -155,7 +155,7 @@ export default async function CalendarPage() {
               No dates on the calendar just yet.
             </h2>
             <p style={{ marginTop: 10, fontSize: 15.5, lineHeight: 1.55, color: "#F8EAD5bb", marginBottom: 0 }}>
-              We&apos;re setting up the next few Fridays. Leave your email below and we&apos;ll let you know
+              We&apos;re setting up the next few nights. Leave your email below and we&apos;ll let you know
               when ordering opens.
             </p>
           </section>
@@ -194,7 +194,7 @@ export default async function CalendarPage() {
                         </b>
                       </div>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: 16 }}>Friday Night Take</div>
+                        <div style={{ fontWeight: 700, fontSize: 16 }}>{p.weekday === "Friday" ? "Friday Night Take" : "Pizza night"}</div>
                         <div style={{ fontSize: 14, color: "#F8EAD599", marginTop: 2 }}>
                           {n.service_date === today ? "Tonight. " : `${p.weekday}. `}
                           Pickup {formatPickupWindow(n.service_start, n.last_pickup)}
@@ -226,13 +226,13 @@ export default async function CalendarPage() {
             }}
           >
             <p style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#2F7D4F", fontWeight: 700, margin: 0 }}>
-              Never miss a Friday
+              Never miss a pizza night
             </p>
             <h2 className="font-display" style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.2, margin: "8px 0 0" }}>
               We&apos;ll tell you when ordering opens.
             </h2>
             <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "#F8EAD599", margin: "8px 0 0" }}>
-              Drop your email and we&apos;ll send a heads-up when orders open for the next Friday.
+              Drop your email and we&apos;ll send a heads-up when orders open for the next pizza night.
             </p>
             <RemindForm />
           </aside>
