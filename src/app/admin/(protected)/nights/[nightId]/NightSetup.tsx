@@ -94,8 +94,8 @@ export function NightSetup({ night }: { night: Night }) {
         <label className="ns-toggle">
           <input type="checkbox" checked={form.is_enabled} onChange={(e) => set("is_enabled", e.target.checked)} />
           <span>
-            <b>{form.is_enabled ? "Running this Friday" : "Skipping this Friday"}</b>
-            <small>Customers can only order for Fridays you're running.</small>
+            <b>{form.is_enabled ? "Running this night" : "Skipping this night"}</b>
+            <small>Customers can only order for nights you're running.</small>
           </span>
         </label>
         <div className="ns-grid">
@@ -122,11 +122,11 @@ export function NightSetup({ night }: { night: Night }) {
           </label>
         </div>
         <div className="ns-foot">
-          <button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save this Friday"}</button>
+          <button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save this night"}</button>
           {message && <span className={message.ok ? "ok" : "err"}>{message.text}</span>}
         </div>
         <p className="ns-note">
-          Times are Eastern. Saving the defaults in Settings resets the pool and pickup times for every upcoming Friday.
+          Times are Eastern. Saving the defaults in Settings resets the pool and pickup times for every upcoming night.
         </p>
       </div>
     </div>

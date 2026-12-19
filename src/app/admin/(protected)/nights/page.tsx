@@ -46,7 +46,7 @@ export default async function NightsPage() {
 
   const rows: NightRow[] = nights.map((n) => ({ ...n, sold: sold[n.id] ?? 0, revenue_cents: revenue[n.id] ?? 0 }));
 
-  // Upcoming Fridays that haven't been set up yet, so they can be added from here
+  // Upcoming Fridays (the usual night) that haven't been set up yet, as quick picks. Any other date is added from the date picker.
   const known = new Set(nights.map((n) => n.service_date));
   const unscheduled = getUpcomingFridays(10).filter((d) => d >= today && !known.has(d));
 

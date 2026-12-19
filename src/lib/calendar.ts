@@ -36,6 +36,11 @@ export function dateParts(serviceDate: string) {
   };
 }
 
+// Eyebrow over the next night: keeps the "Friday Night Take" name on Fridays, plain words on other days
+export function nextNightLabel(serviceDate: string): string {
+  return dateParts(serviceDate).weekday === "Friday" ? "Next Friday Night Take" : "Next pizza night";
+}
+
 // ISO timestamp → "Wed, Nov 4" in ET
 export function formatShortDay(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: ET });

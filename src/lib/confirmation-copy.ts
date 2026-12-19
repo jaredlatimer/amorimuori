@@ -17,7 +17,7 @@ Rules:
 const FALLBACKS: Record<CustomerSegment, string> = {
   first_time:
     "Your order is confirmed. Your pickup time and address are below — you can cancel up to 30 minutes before pickup if your plans change.",
-  returning: "Your order is confirmed. See you Friday.",
+  returning: "Your order is confirmed. See you soon.",
   lapsed: "Your order is confirmed. Details below.",
   regular: "Confirmed. Details below.",
 };

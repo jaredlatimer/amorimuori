@@ -75,6 +75,7 @@ export function OrderForm({
   initialQty,
   prefillNote = null,
 }: OrderFormProps) {
+  const weekday = new Date(`${serviceDate}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
   const isTonight =
     serviceDate ===
     new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
@@ -286,8 +287,8 @@ export function OrderForm({
             }}
           >
             {nightSoldOut
-              ? `Sold out ${isTonight ? "tonight" : "this Friday"}`
-              : `${poolRemaining} of ${nightlyTotal} left ${isTonight ? "tonight" : "this Friday"}`}
+              ? `Sold out ${isTonight ? "tonight" : `this ${weekday}`}`
+              : `${poolRemaining} of ${nightlyTotal} left ${isTonight ? "tonight" : `this ${weekday}`}`}
           </span>
         </div>
 

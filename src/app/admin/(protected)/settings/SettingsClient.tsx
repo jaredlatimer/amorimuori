@@ -113,8 +113,8 @@ export function SettingsClient({ settings: initialSettings, serviceNights: initi
 
       {/* Fridays moved to Nights; the reminder list moved to Customers */}
       <p style={{ fontSize: 14, color: "#F8EAD599", margin: "-12px 0 24px" }}>
-        Pick which Fridays you run in <a href="/admin/nights" style={{ color: "#F8EAD5" }}>Nights</a>. The reminder list is in{" "}
-        <a href="/admin/reminders" style={{ color: "#F8EAD5" }}>Customers</a>. Saving here applies the times and pizza pool to every upcoming Friday.
+        Pick which nights you run in <a href="/admin/nights" style={{ color: "#F8EAD5" }}>Nights</a>. The reminder list is in{" "}
+        <a href="/admin/reminders" style={{ color: "#F8EAD5" }}>Customers</a>. Saving here applies the times and pizza pool to every upcoming night.
       </p>
 
       {/* ── Timing ── */}
@@ -124,7 +124,7 @@ export function SettingsClient({ settings: initialSettings, serviceNights: initi
           {[
             { label: "Service start", key: "service_start", type: "time" },
             { label: "Last pickup", key: "last_pickup", type: "time" },
-            { label: "Orders close (Friday)", key: "order_close_time", type: "time" },
+            { label: "Orders close (on the night)", key: "order_close_time", type: "time" },
             { label: "Bake minutes per pizza", key: "bake_minutes", type: "number" },
           ].map(({ label, key, type }) => (
             <div key={key}>

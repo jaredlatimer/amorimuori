@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getAvailability } from "@/lib/availability";
 import { todayET } from "@/lib/service-nights";
-import { dateParts, formatOpensAt, formatPickupWindow } from "@/lib/calendar";
+import { dateParts, formatOpensAt, formatPickupWindow, nextNightLabel } from "@/lib/calendar";
 import { getUpcomingNights, isSoldOut, nightPill } from "@/lib/night-status";
 import { SiteShell } from "@/components/ui/SiteShell";
 import { StatusPill as Pill } from "@/components/ui/StatusPill";
@@ -72,7 +72,7 @@ export default async function CalendarPage() {
         {/* Next night */}
         {next && nextParts ? (
           <section
-            aria-label="Next Friday Night Take"
+            aria-label={nextNightLabel(next.service_date)}
             className="cal-next rise"
             style={{
               marginTop: 34,
@@ -95,7 +95,7 @@ export default async function CalendarPage() {
 
             <div style={{ minWidth: 0, display: "grid", gap: 10 }}>
               <p style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#2F7D4F", fontWeight: 700, margin: 0 }}>
-                {next.service_date === today ? "Tonight" : "Next Friday Night Take"}
+                {next.service_date === today ? "Tonight" : nextNightLabel(next.service_date)}
               </p>
               <h2 className="font-display" style={{ fontSize: 30, fontWeight: 900, lineHeight: 1.15, margin: 0 }}>
                 Pickup {formatPickupWindow(next.service_start, next.last_pickup)}
