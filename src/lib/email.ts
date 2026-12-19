@@ -954,6 +954,30 @@ export interface OrdersOpenEmailData {
   serviceDate: string;
   pizzas: { name: string; description: string; price_cents: number; is_special: boolean; allergens: string[] }[];
   orderUrl: string;
+  /** This person's referral code, if they have one: adds the share card */
+  referralCode?: string;
+  /** Earliest expiry of an unused BOGO reward, if they have one: adds a "free pizza waiting" card */
+  rewardExpiresAt?: string;
+}
+
+// A light card for the orders-open email reminding someone their earned reward is waiting
+function rewardWaitingBlock(expiresAt: string): string {
+  const useBy = new Date(expiresAt).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
+  return `<tr>
+            <td style="padding-top:18px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#E8C24A;border-radius:16px;">
+                <tr>
+                  <td style="padding:22px 24px;text-align:center;">
+                    <p style="margin:0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#484D52;font-weight:700;font-family:Arial,sans-serif;">You have a free pizza waiting</p>
+                    <p style="margin:10px 0 0;font-size:15px;color:#484D52;line-height:1.55;font-family:Arial,sans-serif;">
+                      Someone used your code, so this one's on us. Order two pizzas and the cheaper one is free.
+                      It's taken off at checkout when you use this email address. Use it by <strong>${useBy}</strong>.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`;
 }
 
 export async function sendOrdersOpenEmail(data: OrdersOpenEmailData): Promise<void> {
@@ -1024,7 +1048,7 @@ export async function sendOrdersOpenEmail(data: OrdersOpenEmailData): Promise<vo
 }
 
 export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: string; to: string; subject: string; html: string } {
-  const { to, introCopy, serviceDate, pizzas, orderUrl } = data;
+  const { to, introCopy, serviceDate, pizzas, orderUrl, referralCode, rewardExpiresAt } = data;
 
   const nightFormatted = new Date(serviceDate + "T12:00:00").toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric",
@@ -1071,6 +1095,8 @@ export function buildOrdersOpenEmailPayload(data: OrdersOpenEmailData): { from: 
             <p style="margin:14px 0 0;font-size:13px;color:#484D5266;text-align:center;font-family:Arial,sans-serif;">Pickup at Ashburn Farm, VA · address shared after payment</p>
           </td>
         </tr>
+        ${rewardExpiresAt ? rewardWaitingBlock(rewardExpiresAt) : ""}
+        ${referralCode ? referralShareBlock(referralCode) : ""}
         <tr>
           <td style="padding:20px 0;text-align:center;">
             <p style="margin:0;font-size:12px;color:#F8EAD544;font-family:Arial,sans-serif;">You're receiving this because you've ordered from or signed up with Amori Muori.</p>
