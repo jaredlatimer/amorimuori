@@ -9,6 +9,7 @@ export interface EventPackage {
   name: string;
   perGuest: number; // dollars
   minimum: number; // dollars, for the whole event
+  pizzasPerGuest: number; // drives the pizza count, and so the time on site
   tag?: string; // small badge on the card
   priceNote?: string; // line under the price
   includes: string[];
@@ -20,28 +21,32 @@ export const EVENT_PACKAGES: EventPackage[] = [
     name: "Classico",
     perGuest: 22,
     minimum: 1000,
-    includes: ["1 pizza per guest", "Choose 2 pizzas from the menu", "2 hours of service"],
+    pizzasPerGuest: 1,
+    includes: ["1 pizza per guest", "Choose 2 pizzas from the menu"],
   },
   {
     id: "amori",
     name: "Amori",
     perGuest: 28,
     minimum: 1000,
+    pizzasPerGuest: 1.5,
     tag: "Most popular",
-    includes: ["1.5 pizzas per guest", "Choose 3, including a specialty", "2.5 hours of service"],
+    includes: ["1.5 pizzas per guest", "Choose 3, including a specialty"],
   },
   {
     id: "gran_festa",
     name: "Gran Festa",
     perGuest: 36,
     minimum: 1000,
-    includes: ["2 pizzas per guest", "Choose 4, plus a dessert pizza", "3 hours of service"],
+    pizzasPerGuest: 2,
+    includes: ["2 pizzas per guest", "Choose 4, plus a dessert pizza"],
   },
   {
     id: "celebrazione",
     name: "Celebrazione",
     perGuest: 55,
     minimum: 2500,
+    pizzasPerGuest: 2,
     tag: "Weddings",
     priceNote: "Tax and service included",
     includes: [
@@ -49,7 +54,6 @@ export const EVENT_PACKAGES: EventPackage[] = [
       "Arugula and shaved Parmigiano salad",
       "Italian sodas and sparkling lemonade",
       "A tasting for the couple",
-      "3.5 hours of service",
     ],
   },
 ];
@@ -106,6 +110,68 @@ export function shortEstimate(pkg: EventPackage, guests: number): string {
   return e.underMinimum
     ? `${product}, under the ${money(pkg.minimum)} minimum, so ${money(e.total)}, deposit ${money(e.deposit)}`
     : `${product}, deposit ${money(e.deposit)}`;
+}
+
+// ── Time on site ─────────────────────────────────────────────
+// Service time grows with the guest count instead of being fixed per package.
+// Two people (Jared at the bench, a cook at the oven) make and bake one pizza
+// about every 4 minutes. Prep (dough, sauce, toppings) happens beforehand at
+// the commissary and is counted separately, below.
+
+/** Making and baking one pizza, with two people working. */
+export const MINUTES_PER_PIZZA = 4;
+/** Arrive, put up the canopy, heat the oven. A guess: change it here. */
+export const SETUP_MINUTES = 60;
+/** Take it all down and leave it clean. A guess: change it here. */
+export const PACKUP_MINUTES = 30;
+
+/** Prep before the event, per pizza: weighing and balling dough, prepping all toppings. A guess: change it here. */
+export const PREP_MINUTES_PER_PIZZA = 3;
+
+export interface EventTime {
+  pizzas: number; // guests × pizzas per guest, rounded up
+  serviceMinutes: number; // pizzas × 4
+  onSiteMinutes: number; // setup + service + pack-up
+  prepMinutes: number; // pizzas × prep per pizza, done before, not on site
+}
+
+export function eventTime(pkg: EventPackage, guests: number): EventTime {
+  const pizzas = Math.ceil(guests * pkg.pizzasPerGuest);
+  const serviceMinutes = pizzas * MINUTES_PER_PIZZA;
+  return {
+    pizzas,
+    serviceMinutes,
+    onSiteMinutes: SETUP_MINUTES + serviceMinutes + PACKUP_MINUTES,
+    prepMinutes: pizzas * PREP_MINUTES_PER_PIZZA,
+  };
+}
+
+/** 225 → "3 hrs 45 min", 120 → "2 hrs", 45 → "45 min". */
+export function hoursAndMinutes(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  const hrs = h === 0 ? "" : h === 1 ? "1 hr" : `${h} hrs`;
+  if (!m) return hrs || "0 min";
+  return hrs ? `${hrs} ${m} min` : `${m} min`;
+}
+
+/** For guests, e.g. "50 guests × 1.5 pizzas = 75 pizzas. At about 4 minutes each, that's about 5 hrs of pizza service." */
+export function explainServiceTime(pkg: EventPackage, guests: number): string {
+  const t = eventTime(pkg, guests);
+  const each = pkg.pizzasPerGuest === 1 ? "1 pizza" : `${pkg.pizzasPerGuest} pizzas`;
+  return `${guests} guests × ${each} = ${t.pizzas} pizzas. At about ${MINUTES_PER_PIZZA} minutes each, that's about ${hoursAndMinutes(t.serviceMinutes)} of pizza service.`;
+}
+
+/** For admin, e.g. "75 pizzas × 4 min = 5 hrs cooking, + 1 hr setup + 30 min pack-up = 6 hrs 30 min on site". */
+export function shortEventTime(pkg: EventPackage, guests: number): string {
+  const t = eventTime(pkg, guests);
+  return `${t.pizzas} pizzas × ${MINUTES_PER_PIZZA} min = ${hoursAndMinutes(t.serviceMinutes)} cooking, + ${hoursAndMinutes(SETUP_MINUTES)} setup + ${hoursAndMinutes(PACKUP_MINUTES)} pack-up = ${hoursAndMinutes(t.onSiteMinutes)} on site`;
+}
+
+/** For admin, e.g. "75 pizzas × 3 min = 3 hrs 45 min of prep before the event". */
+export function shortPrepTime(pkg: EventPackage, guests: number): string {
+  const t = eventTime(pkg, guests);
+  return `${t.pizzas} pizzas × ${PREP_MINUTES_PER_PIZZA} min = ${hoursAndMinutes(t.prepMinutes)} of prep before the event`;
 }
 
 // ── Booking form choices ─────────────────────────────────────

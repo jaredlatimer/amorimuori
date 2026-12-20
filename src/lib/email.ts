@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import { createHmac } from "crypto";
 import { formatBlastBody } from "./blast-format";
-import { findPackage, shortEstimate } from "./event-packages";
+import { findPackage, shortEstimate, shortEventTime, shortPrepTime } from "./event-packages";
 
 const resend = new Resend(process.env.RESEND_API_KEY ?? "no-key");
 
@@ -437,6 +437,8 @@ export async function sendCateringInquiryNotification(data: CateringInquiryData)
     ["Kind of event", data.eventType],
     ["Package", pkg ? pkg.name : "Not sure yet"],
     ...(pkg ? [["Estimate", shortEstimate(pkg, data.guestCount)]] : []),
+    ...(pkg ? [["Time on site", shortEventTime(pkg, data.guestCount)]] : []),
+    ...(pkg ? [["Prep", shortPrepTime(pkg, data.guestCount)]] : []),
     ["Allergies / dietary", data.dietaryNotes || "None given"],
     ...(data.servingWindow ? [["Serving window", data.servingWindow]] : []),
     ...(data.notes ? [["Notes", data.notes]] : []),
