@@ -20,7 +20,7 @@ export const EVENT_PACKAGES: EventPackage[] = [
     id: "classico",
     name: "Classico",
     perGuest: 22,
-    minimum: 1000,
+    minimum: 600,
     pizzasPerGuest: 1,
     includes: ["1 pizza per guest", "Choose 2 pizzas from the menu"],
   },
@@ -31,29 +31,36 @@ export const EVENT_PACKAGES: EventPackage[] = [
     minimum: 1000,
     pizzasPerGuest: 1.5,
     tag: "Most popular",
-    includes: ["1.5 pizzas per guest", "Choose 3, including a specialty"],
+    includes: ["1.5 pizzas per guest", "Italian sodas (non-alcoholic)", "Choose 3, including specials"],
   },
   {
     id: "gran_festa",
     name: "Gran Festa",
     perGuest: 36,
     minimum: 1000,
-    pizzasPerGuest: 2,
-    includes: ["2 pizzas per guest", "Choose 4, plus a dessert pizza"],
+    pizzasPerGuest: 1.5,
+    includes: [
+      "1.5 pizzas per guest",
+      "Italian sodas (non-alcoholic)",
+      "A simple salad",
+      "Choose 4, including specials",
+    ],
   },
   {
     id: "celebrazione",
     name: "Celebrazione",
     perGuest: 55,
-    minimum: 2500,
-    pizzasPerGuest: 2,
+    minimum: 1500,
+    pizzasPerGuest: 1.5,
     tag: "Weddings",
     priceNote: "Tax and service included",
     includes: [
-      "Everything in Gran Festa",
-      "Arugula and shaved Parmigiano salad",
-      "Italian sodas and sparkling lemonade",
+      "1.5 pizzas per guest",
+      "Italian sodas (non-alcoholic)",
+      "Two side salads",
+      "Dessert",
       "A tasting for the couple",
+      "Choose 4, including specials",
     ],
   },
 ];
@@ -64,8 +71,8 @@ export const DEPOSIT_SHARE = 0.5;
 /** Gluten free pizzas bake in their own separate oven, so they cost a little more at events. */
 export const GLUTEN_FREE_EXTRA = 3;
 
-/** The minimum for every package except Celebrazione. */
-export const STANDARD_MINIMUM = 1000;
+/** The lowest minimum of any package, for "minimums start at" copy. */
+export const LOWEST_MINIMUM = Math.min(...EVENT_PACKAGES.map((p) => p.minimum));
 
 export function findPackage(id: string | null | undefined): EventPackage | undefined {
   return EVENT_PACKAGES.find((p) => p.id === id);
