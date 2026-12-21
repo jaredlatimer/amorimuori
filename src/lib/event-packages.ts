@@ -127,19 +127,19 @@ export function shortEstimate(pkg: EventPackage, guests: number): string {
 
 /** Making and baking one pizza, with two people working. */
 export const MINUTES_PER_PIZZA = 4;
-/** Arrive, put up the canopy, heat the oven. A guess: change it here. */
+/** Arrive, put up the canopy, heat the oven. */
 export const SETUP_MINUTES = 60;
-/** Take it all down and leave it clean. A guess: change it here. */
+/** Take it all down and leave it clean. */
 export const PACKUP_MINUTES = 30;
 
-/** Prep before the event, per pizza: weighing and balling dough, prepping all toppings. A guess: change it here. */
-export const PREP_MINUTES_PER_PIZZA = 3;
+/** Off-site prep before the event (weighing dough, prepping all toppings), the same for every event. */
+export const PREP_MINUTES = 180;
 
 export interface EventTime {
   pizzas: number; // guests × pizzas per guest, rounded up
   serviceMinutes: number; // pizzas × 4
   onSiteMinutes: number; // setup + service + pack-up
-  prepMinutes: number; // pizzas × prep per pizza, done before, not on site
+  prepMinutes: number; // off-site, before the event, not part of time on site
 }
 
 export function eventTime(pkg: EventPackage, guests: number): EventTime {
@@ -149,7 +149,7 @@ export function eventTime(pkg: EventPackage, guests: number): EventTime {
     pizzas,
     serviceMinutes,
     onSiteMinutes: SETUP_MINUTES + serviceMinutes + PACKUP_MINUTES,
-    prepMinutes: pizzas * PREP_MINUTES_PER_PIZZA,
+    prepMinutes: PREP_MINUTES,
   };
 }
 
@@ -175,10 +175,9 @@ export function shortEventTime(pkg: EventPackage, guests: number): string {
   return `${t.pizzas} pizzas × ${MINUTES_PER_PIZZA} min = ${hoursAndMinutes(t.serviceMinutes)} cooking, + ${hoursAndMinutes(SETUP_MINUTES)} setup + ${hoursAndMinutes(PACKUP_MINUTES)} pack-up = ${hoursAndMinutes(t.onSiteMinutes)} on site`;
 }
 
-/** For admin, e.g. "75 pizzas × 3 min = 3 hrs 45 min of prep before the event". */
-export function shortPrepTime(pkg: EventPackage, guests: number): string {
-  const t = eventTime(pkg, guests);
-  return `${t.pizzas} pizzas × ${PREP_MINUTES_PER_PIZZA} min = ${hoursAndMinutes(t.prepMinutes)} of prep before the event`;
+/** For admin, e.g. "3 hrs off site before the event". */
+export function shortPrepTime(): string {
+  return `${hoursAndMinutes(PREP_MINUTES)} off site before the event`;
 }
 
 // ── Booking form choices ─────────────────────────────────────

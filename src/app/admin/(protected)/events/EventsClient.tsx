@@ -165,7 +165,7 @@ export function EventsClient({ rows: initial, migrated, loadFailed }: { rows: In
               </p>
               <p className="ev-in-line">
                 <span>Prep</span>
-                {shortPrepTime(estPkg, r.guest_count)}
+                {shortPrepTime()}
               </p>
               <p className="ev-in-line">
                 <span>Dietary</span>
