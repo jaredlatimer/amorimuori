@@ -438,7 +438,7 @@ export async function sendCateringInquiryNotification(data: CateringInquiryData)
     ["Package", pkg ? pkg.name : "Not sure yet"],
     ...(pkg ? [["Estimate", shortEstimate(pkg, data.guestCount)]] : []),
     ...(pkg ? [["Time on site", shortEventTime(pkg, data.guestCount)]] : []),
-    ...(pkg ? [["Prep", shortPrepTime(pkg, data.guestCount)]] : []),
+    ...(pkg ? [["Prep", shortPrepTime()]] : []),
     ["Allergies / dietary", data.dietaryNotes || "None given"],
     ...(data.servingWindow ? [["Serving window", data.servingWindow]] : []),
     ...(data.notes ? [["Notes", data.notes]] : []),
