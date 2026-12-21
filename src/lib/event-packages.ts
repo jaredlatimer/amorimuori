@@ -58,7 +58,6 @@ export const EVENT_PACKAGES: EventPackage[] = [
       "1.5 pizzas per guest",
       "Italian sodas (non-alcoholic)",
       "Two side salads",
-      "Dessert",
       "A tasting for the couple",
       "Choose 4, including specials",
     ],
