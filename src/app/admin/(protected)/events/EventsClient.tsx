@@ -4,6 +4,8 @@ import { useState } from "react";
 import {
   INQUIRY_STATUSES,
   findPackage,
+  shortEventTime,
+  shortPrepTime,
   shortEstimate,
   type InquiryStatus,
 } from "@/lib/event-packages";
@@ -156,6 +158,14 @@ export function EventsClient({ rows: initial, migrated, loadFailed }: { rows: In
                 <span>Estimate</span>
                 {pkg ? `${pkg.name}: ` : `No package picked. On ${estPkg.name} it would be `}
                 {shortEstimate(estPkg, r.guest_count)}
+              </p>
+              <p className="ev-in-line">
+                <span>Time</span>
+                {shortEventTime(estPkg, r.guest_count)}
+              </p>
+              <p className="ev-in-line">
+                <span>Prep</span>
+                {shortPrepTime(estPkg, r.guest_count)}
               </p>
               <p className="ev-in-line">
                 <span>Dietary</span>

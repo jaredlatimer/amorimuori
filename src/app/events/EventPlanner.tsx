@@ -6,7 +6,7 @@ import {
   EVENT_PACKAGES,
   GLUTEN_FREE_EXTRA,
   PACKAGE_NOT_SURE,
-  STANDARD_MINIMUM,
+  LOWEST_MINIMUM,
   estimateEvent,
   explainEstimate,
   findPackage,
@@ -23,8 +23,6 @@ const STEPS = [
   { title: "Hold the date", body: "A 50% deposit locks it in." },
   { title: "We cook", body: "Pizza fired in front of your guests, and we leave it clean." },
 ];
-
-const celebrazione = findPackage("celebrazione")!;
 
 function todayET() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
@@ -148,8 +146,8 @@ export function EventPlanner() {
             What would my party cost?
           </h2>
           <p style={{ fontSize: 16, lineHeight: 1.55, color: "#F8EAD5e6", margin: "0 0 18px" }}>
-            Move the slider to your guest count. Every event has a {money(STANDARD_MINIMUM)} minimum
-            ({money(celebrazione.minimum)} for Celebrazione), and a 50% deposit holds your date. Gluten
+            Move the slider to your guest count. Each package has its own minimum, starting at{" "}
+            {money(LOWEST_MINIMUM)}, and a 50% deposit holds your date. Gluten
             free pizzas are {money(GLUTEN_FREE_EXTRA)} each extra, baked in their own separate oven.
           </p>
           <label htmlFor="ev-guests" style={{ display: "block", fontSize: 15, fontWeight: 700, marginBottom: 8 }}>
